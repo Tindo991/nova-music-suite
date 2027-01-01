@@ -9,8 +9,40 @@ An independent, local-first collection of Linux audio/video applications from St
 
 No browser integrations, required accounts, telemetry or bundled codecs. Local media recording/editing should be performed only with authorization. The apps do not supply music or video.
 
+## Screenshots
+
+### Nova Music Studio
+
+Live stereo capture with waveform, peak levels, output settings and automatic edge trimming.
+
+![Nova Music Studio recording view](docs/screenshots/studio-capture.webp)
+
+### Nova Player
+
+Music playback with album artwork, spectrum analyzer, equalizer and a collapsible playlist.
+
+<img src="docs/screenshots/player-playlist.webp" alt="Nova Player with playlist" width="360"> <img src="docs/screenshots/player-compact.webp" alt="Nova Player with playlist hidden" width="360">
+
+### Nova Music Library
+
+Searchable music collection, responsive track list, playback artwork and metadata details.
+
+![Nova Music Library with artwork and details](docs/screenshots/library-artwork.webp)
+
+[Expanded song list view](docs/screenshots/library-expanded.webp)
+
+### Nova Cinema
+
+Video playback with playlist, subtitle, audio and playback-speed controls.
+
+![Nova Cinema with expanded controls](docs/screenshots/cinema-expanded.webp)
+
+[Compact playback view](docs/screenshots/cinema-compact.webp)
+
+The screenshots use demonstration media supplied by the project owner. The underlying music and video files are not distributed with the suite.
+
 ## License
-Original Nova code in this candidate is offered under **GPL-3.0-or-later**, as selected by the project owner. See LICENSE for the GPLv3 text and THIRD-PARTY-NOTICES.md for dependency licensing. Dependencies retain their own licenses. Third-party dependencies retain their respective licenses.
+Original Nova code in this release is offered under **GPL-3.0-or-later**, as selected by the project owner. See LICENSE for the GPLv3 text and THIRD-PARTY-NOTICES.md for dependency licensing. Third-party dependencies retain their respective licenses.
 
 ## Prerequisites and testing plan
 Use a clean Linux VM. Python 3.10+ and Qt 6.8+ are required; the installer creates a local virtual environment and retrieves Python dependencies from their normal package provider. Installation can require network access.
