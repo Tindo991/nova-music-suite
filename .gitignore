@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+test-screens/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.mp3
+*.wav
+*.flac
+*.mp4
+*.rpm
+*.deb
+*.tar.gz
+.env

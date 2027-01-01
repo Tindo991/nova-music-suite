@@ -1,0 +1,6 @@
+# Public distribution resolves dependencies independently.
+# QAudioBufferOutput (Music Library) requires Qt >= 6.8.
+PySide6>=6.8,<7
+numpy>=1.26
+Pillow>=10
+mutagen>=1.47
