@@ -1,0 +1,35 @@
+Nova Music Suite — Aurora Edition 1.0.1
+Source release — 2027-01-01
+
+Includes Nova Music Studio 1.2.2, Nova Player 1.2.7,
+Nova Music Library 1.3.9, and Nova Cinema 1.0.1.
+Nova Lyrics Studio is not included.
+
+1. Copy Nova-Music-Suite-1.0.1.tar.gz and its .sha256 file into
+   a local folder on the computer you wish to install on.
+2. Open a terminal in that folder and verify the archive:
+   sha256sum -c Nova-Music-Suite-1.0.1.tar.gz.sha256
+   Stop if the verification fails.
+3. In a folder without an existing Nova-Music-Suite-1.0.1 directory,
+   extract the archive:
+   tar -xzf Nova-Music-Suite-1.0.1.tar.gz
+   cd Nova-Music-Suite-1.0.1
+4. Check prerequisites:
+   bash install.sh --check
+5. Install or upgrade as your regular desktop user, not root:
+   bash install.sh
+6. Launch the four applications from your desktop application menu.
+
+Internet access may be necessary to install missing Linux or Python
+dependencies. The installer asks before installing system packages.
+This is not a self-contained offline installer and contains no third-party
+runtime binaries or media. The existing 1.0.0 USB backup remains separate.
+
+Previous installations, personal music, and settings are retained.
+Existing public menu entries are updated to the new installation.
+See README.md, TESTING.md and THIRD-PARTY-NOTICES.md for more information.
+
+The new fixes were tested on Nobara 44. The earlier 1.0.0 baseline
+was also tested on Ubuntu and Linux Mint; 1.0.1 has not been retested there.
+
+Project: https://github.com/Tindo991/nova-music-suite

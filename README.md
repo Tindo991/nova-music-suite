@@ -1,11 +1,11 @@
 # Nova Music Suite — Aurora Edition
-**Version 1.0.0 — Aurora Edition**
+**Version 1.0.1 — Aurora Edition**
 
 An independent, local-first collection of Linux audio/video applications from Steven, developed with the assistance of Nova (ChatGPT).
 - Nova Music Studio 1.2.2 — recording, editing, artwork, metadata and manual lyrics.
-- Nova Player 1.2.6 — compact music playback, equalizer, spectrum and lyrics.
+- Nova Player 1.2.7 — compact music playback, equalizer, spectrum and lyrics.
 - Nova Music Library 1.3.9 — collection management and library-only metadata.
-- Nova Cinema 1.0 — video playback.
+- Nova Cinema 1.0.1 — video playback.
 
 No browser integrations, required accounts, telemetry or bundled codecs. Local media recording/editing should be performed only with authorization. The apps do not supply music or video.
 
@@ -64,6 +64,11 @@ It installs a versioned copy under ~/.local/opt and creates application-menu ent
 
 ## First launch: Nova Music Library
 If no library folders have been configured and `~/Music` exists, Nova Music Library automatically adds that folder to its local index and scans for music. It also refreshes configured folders at startup. The first displayed track is selected when no track is already selected, to show artwork and details; it does not start playback. Nova Player has its own independent playlist. Library scanning reads the files and does not move, copy or modify the originals. To add another location, choose **File > Add Music** and select the folder.
+
+## Highlights in 1.0.1
+- Nova Player: immediate three-track mouse-wheel scrolling, including during active playback; rapid notches accumulate without interfering with the analyzer.
+- Nova Cinema: fits the video’s native dimensions where the screen permits, otherwise scales down to the available desktop; Expand is beside the volume control.
+- Nova Cinema: displays embedded album artwork for audio files and uses readable white outlined subtitles without an opaque black caption box.
 
 ## Highlights in 1.0.0
 - Source picker discovers installed supported browsers and active audio streams, updates without a restart, follows playback for the chosen browser and remembers the last browser selected.

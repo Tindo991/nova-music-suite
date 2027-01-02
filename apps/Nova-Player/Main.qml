@@ -6,7 +6,7 @@ import QtQuick.Window
 ApplicationWindow {
     id: root
     visible: true
-    title: "Nova Player — Aurora Edition 1.2.6"
+    title: "Nova Player — Aurora Edition 1.2.7"
     width: 590; height: 770
     minimumWidth: 590; maximumWidth: 590
     minimumHeight: mini ? 340 : page===1 ? 740 : page===2 ? 440 : 665
@@ -185,7 +185,7 @@ ApplicationWindow {
             Rectangle{Layout.preferredWidth:29;Layout.preferredHeight:29;radius:8;color:"#126078";border.color:root.accent
                 Text{anchors.centerIn:parent;text:"N";color:root.accent;font.bold:true;font.pixelSize:18}}
             Label{text:"Nova Player";color:root.ink;font.pixelSize:19;font.weight:Font.DemiBold}
-            Label{text:"AURORA / 1.2.6";color:"#5ddfff";font.pixelSize:11;font.weight:Font.DemiBold}
+            Label{text:"AURORA / 1.2.7";color:"#5ddfff";font.pixelSize:11;font.weight:Font.DemiBold}
             Item{Layout.fillWidth:true;Layout.fillHeight:true;DragHandler{target:null;onActiveChanged:if(active)root.startSystemMove()}}
             DeckButton{text:root.mini?"Expand":"Mini";hint:"Compact always-on-top deck";implicitHeight:28;onClicked:root.toggleMini()}
             DeckButton{text:"−";hint:"Minimize";implicitWidth:31;implicitHeight:28;onClicked:root.showMinimized()}
@@ -301,6 +301,22 @@ ApplicationWindow {
                                         SmallLabel{text:modelData.item.time;color:playlistRow.metadataColor;Layout.preferredWidth:42;horizontalAlignment:Text.AlignRight;font.pixelSize:12}
                                     }
                                     MouseArea{anchors.fill:parent;onClicked:root.selectedPath=modelData.item.path;onDoubleClicked:{root.selectedPath=modelData.item.path;player.playIndex(modelData.number)}}
+                                }
+                                // Three tracks per mouse-wheel detent. Keep touchpad/drag scrolling native.
+                                WheelHandler {
+                                    target: null
+                                    acceptedDevices: PointerDevice.Mouse
+                                    onWheel: function(event) {
+                                        if (event.angleDelta.y === 0 && event.pixelDelta.y === 0)
+                                            return
+                                        var distance = event.pixelDelta.y !== 0 ? event.pixelDelta.y
+                                            : event.angleDelta.y / 120 * 3 * (44 + list.spacing)
+                                        list.cancelFlick()
+                                        var top = list.originY
+                                        var bottom = top + Math.max(0, list.contentHeight - list.height)
+                                        list.contentY = Math.max(top, Math.min(bottom, list.contentY - distance))
+                                        event.accepted = true
+                                    }
                                 }
                                 ScrollBar.vertical:ScrollBar{}
                             }

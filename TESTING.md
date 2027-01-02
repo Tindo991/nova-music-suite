@@ -1,5 +1,11 @@
 # Testing and compatibility
 
+## 1.0.1 verification
+
+On Nobara 44, the Player wheel regression uses 200 synthetic playlist entries and actual GStreamer playback routed to a temporary private audio sink. It verifies immediate three-row steps, bursts, reverse scrolling, bounds and continued live spectrum updates. The existing Player integration suite was also rerun successfully. Cinema sizing, Expand, artwork and outlined SRT captions were manually tested by the project owner on Nobara. The complete Cinema integration suite was rerun successfully, including supported synthetic video fixtures, subtitle timing, seeking, resume and fullscreen. The Nobara installer prerequisite check passed. Ubuntu and Mint results below apply to the 1.0.0 baseline; the 1.0.1 changes have not been retested on those distributions.
+
+## 1.0.0 verification
+
 The 1.0.0 application code is the same as the RC2-r5 candidate. The stable release installer naming and documentation are release packaging changes.
 
 | System | Scope | Result |

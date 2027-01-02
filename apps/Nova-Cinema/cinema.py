@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""Nova Cinema 1.0 — local video playback using Qt Multimedia / FFmpeg."""
-import os, sys, json, re, tempfile
+"""Nova Cinema 1.0.1 — local video playback using Qt Multimedia / FFmpeg."""
+import os, sys, json, re, tempfile, base64
 from pathlib import Path
 os.environ.setdefault("QT_MEDIA_BACKEND","ffmpeg")
 os.environ.setdefault("QT_QUICK_CONTROLS_STYLE","Basic")
 from PySide6.QtCore import QObject, Signal, Slot, Property, QUrl, QTimer, Qt
-from PySide6.QtGui import QIcon
+from PySide6.QtGui import QIcon, QImage
+from PySide6.QtCore import QBuffer, QIODevice
+from mutagen import File as TagFile
 from PySide6.QtWidgets import QApplication, QFileDialog
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput, QMediaMetaData, QVideoSink
 
 HERE=Path(__file__).resolve().parent
-VERSION="1.0"
+VERSION="1.0.1"
 VIDEO={".mp4",".m4v",".mkv",".avi",".mov",".webm",".mpeg",".mpg",".mpe",".m2v",".ts",".m2ts",".mts",".wmv",".asf",".flv",".ogv",".3gp",".3g2",".vob",".divx",".rm",".rmvb",".f4v",".mxf",".nut",".mp3",".m4a",".aac",".flac",".wav",".ogg",".opus",".wma"}
 def stamp(ms):
     s=max(0,int(ms)//1000); h,s=divmod(s,3600); m,s=divmod(s,60)
@@ -33,14 +35,14 @@ def read_subtitles(path):
     return sorted(cues)
 
 class Cinema(QObject):
-    changed=Signal();queueChanged=Signal();positionChanged=Signal();tracksChanged=Signal();captionChanged=Signal()
+    changed=Signal();queueChanged=Signal();positionChanged=Signal();tracksChanged=Signal();captionChanged=Signal();nativeSize=Signal(int,int)
     def __init__(self):
         super().__init__()
         self.media=QMediaPlayer(self);self.audio=QAudioOutput(self);self.media.setAudioOutput(self.audio)
         self.config=Path(os.environ.get("NOVA_CINEMA_CONFIG",str(Path.home()/".config/NovaCinema/state.json")))
         self._queue=[];self._index=-1;self._resume={};self._resume_pending=None;self._theme="Aurora";self._rate=1.;self._volume=65;self._muted=False
         self._status="Ready";self._caption="";self._cues=[];self._external="";self._external_active=False;self._subtitle_delay=0
-        self._closed=False;self._completed=False;self._switching=False;self._remember=True;self._last_media=""
+        self._closed=False;self._completed=False;self._switching=False;self._remember=True;self._last_media="";self._size_pending=False;self._art=""
         self.media.positionChanged.connect(self.on_position)
         self.media.durationChanged.connect(lambda *_:self._on_duration())
         self.media.seekableChanged.connect(lambda *_:self._on_duration())
@@ -50,9 +52,32 @@ class Cinema(QObject):
         self.media.tracksChanged.connect(self.tracksChanged.emit)
         self.media.activeTracksChanged.connect(self.tracksChanged.emit)
         self.media.metaDataChanged.connect(self.changed.emit)
+        self.media.hasVideoChanged.connect(lambda *_:self.changed.emit())
         self.load_settings()
         self.audio.setVolume(self._volume/100.);self.audio.setMuted(self._muted);self.media.setPlaybackRate(self._rate)
         self.timer=QTimer(self);self.timer.setInterval(5000);self.timer.timeout.connect(self.persist);self.timer.start()
+    def read_art(self,path):
+        try:
+            f=TagFile(path)
+            if f is None:return ""
+            pictures=list(getattr(f,"pictures",[]) or [])
+            tags=f.tags or {}
+            if hasattr(tags,"getall"):pictures+=tags.getall("APIC")
+            pictures.sort(key=lambda x:getattr(x,"type",0)!=3)
+            raw=pictures[0].data if pictures else None
+            if raw is None and tags.get("covr"):raw=bytes(tags["covr"][0])
+            if raw is None and tags.get("metadata_block_picture"):
+                from mutagen.flac import Picture
+                raw=Picture(base64.b64decode(tags["metadata_block_picture"][0])).data
+            if not raw:return ""
+            img=QImage.fromData(raw)
+            if img.isNull():return ""
+            img=img.scaled(1600,1600,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation)
+            buf=QBuffer();buf.open(QIODevice.OpenModeFlag.WriteOnly);img.save(buf,"PNG")
+            return "data:image/png;base64,"+base64.b64encode(bytes(buf.data())).decode("ascii")
+        except Exception:return ""
+    @Property(str,notify=changed)
+    def artwork(self):return self._art if self.path() and (Path(self.path()).suffix.lower() in {".mp3",".m4a",".aac",".flac",".wav",".ogg",".opus",".wma"} or not self.media.hasVideo()) else ""
     @Property("QVariantMap",notify=changed)
     def state(self):
         path=self.path()
@@ -128,7 +153,11 @@ class Cinema(QObject):
         except OSError as e:self._status="Settings could not be saved: "+str(e);self.changed.emit()
     @Slot(QObject)
     def attachVideo(self,sink):
-        if isinstance(sink,QVideoSink):self.media.setVideoSink(sink)
+        if isinstance(sink,QVideoSink):
+            self.media.setVideoSink(sink);sink.videoFrameChanged.connect(self.on_frame)
+    def on_frame(self,frame):
+        if self._size_pending and not self.artwork and frame.isValid() and frame.width()>0 and frame.height()>0:
+            self._size_pending=False;self.nativeSize.emit(frame.width(),frame.height())
     def clean_paths(self,paths):
         found=[];seen={x["path"] for x in self._queue}
         for raw in paths:
@@ -165,10 +194,10 @@ class Cinema(QObject):
     def select(self,index,play=True):
         if not 0<=index<len(self._queue):return
         self.remember_position();self._switching=True
-        self.media.stop();self._index=index;self._completed=False
+        self.media.stop();self._index=index;self._completed=False;self._size_pending=True
         self._cues=[];self._external="";self._external_active=False;self._subtitle_delay=0;self._caption=""
         self.captionChanged.emit()
-        path=self.path();self._resume_pending=self._resume.get(path,0) if self._remember else 0
+        path=self.path();self._art=self.read_art(path);self._resume_pending=self._resume.get(path,0) if self._remember else 0
         self._status="Opening video…";self.media.setSource(QUrl.fromLocalFile(path))
         self.media.setPlaybackRate(self._rate);self._switching=False
         self.tracksChanged.emit();self.changed.emit()

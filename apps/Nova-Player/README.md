@@ -1,4 +1,4 @@
-# Nova Player 1.2.6
+# Nova Player 1.2.7
 An independent, original compact Linux music player. Python, Qt Quick/QML, GStreamer with native libVLC 3 fallback, and FFmpeg/NumPy audio analysis. Designed for simple local playback, not a reproduction of another application's interface.
 
 ## Use
@@ -34,3 +34,5 @@ Lyrics button opens the current track’s embedded unsynchronized lyrics; it fol
 1.2.5: Matched Music Library spectrum response and consolidated panel controls; EQ processing can still be enabled or bypassed in the equalizer panel.
 
 1.2.6: Adjusting EQ band gain or preamp automatically activates processing, with a clear bypass status.
+
+1.2.7: Mouse-wheel scrolling advances three tracks per standard detent, immediately and without changing playback or selection. Native scrollbar and touchpad handling are retained.

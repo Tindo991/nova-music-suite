@@ -9,7 +9,7 @@ ApplicationWindow {
     visible: true
     width: 520; height: 370
     flags: Qt.Window | Qt.WindowStaysOnTopHint
-    minimumWidth: mini ? 420 : 740; minimumHeight: mini ? 300 : 480
+    minimumWidth: mini ? 490 : 740; minimumHeight: mini ? 300 : 480
     title: "Nova Cinema"
     color: "#07101e"
     property bool mini: true
@@ -19,6 +19,20 @@ ApplicationWindow {
     property int selected: -1
     property bool full: visibility===Window.FullScreen
     property bool controlsVisible: true
+    function fitNative(w,h){
+        if(full||visibility===Window.Maximized||w<=0||h<=0)return
+        // Use the compact controls without forcing a playlist beside the picture.
+        var aw=Screen.desktopAvailableWidth, ah=Screen.desktopAvailableHeight
+        var extraW=mini?18:(queueOpen?292:30)
+        var extraH=mini?106:216
+        var scale=Math.min(1,(aw-extraW-24)/w,(ah-extraH-60)/h)
+        if(scale<=0)return
+        width=Math.max(minimumWidth,Math.floor(w*scale)+extraW)
+        height=Math.max(minimumHeight,Math.floor(h*scale)+extraH)
+        x=Math.max(0,Math.round((aw-width)/2))
+        y=Math.max(0,Math.round((ah-height)/2))
+    }
+    Connections{target:cinema;function onNativeSize(w,h){root.fitNative(w,h)}}
     function revealControls(){controlsVisible=true;if(full)hideControls.restart()}
     onFullChanged:{controlsVisible=true;if(full)hideControls.restart();else hideControls.stop()}
     Timer{id:hideControls;interval:3000;repeat:false;onTriggered:if(root.full){if(settings.opened||seek.pressed)restart();else root.controlsVisible=false}}
@@ -100,6 +114,10 @@ ApplicationWindow {
                     id:video;objectName:"videoOutput";anchors.fill:parent;anchors.margins:1;fillMode:VideoOutput.PreserveAspectFit
                     Component.onCompleted:cinema.attachVideo(videoSink)
                 }
+                Image{
+                    objectName:"albumArtwork";property bool ready: status===Image.Ready;anchors.fill:parent;anchors.margins:1
+                    source:cinema.artwork;visible:cinema.artwork.length>0;fillMode:Image.PreserveAspectFit
+                }
                 Column{
                     anchors.centerIn:parent;visible:cinema.state.index<0;spacing:13
                     Rectangle{anchors.horizontalCenter:parent.horizontalCenter;width:80;height:80;radius:22;color:"#102237";border.color:"#254765"
@@ -108,20 +126,15 @@ ApplicationWindow {
                     SmallLabel{anchors.horizontalCenter:parent.horizontalCenter;text:"or drop files here"}
                     DeckButton{anchors.horizontalCenter:parent.horizontalCenter;text:"Choose video";primary:true;onClicked:cinema.openFiles()}
                 }
-                Rectangle{
-                    visible:cinema.caption.length>0
+                Text{
+                    id:subtitle;objectName:"subtitleText";visible:cinema.caption.length>0
                     anchors.horizontalCenter:parent.horizontalCenter;anchors.bottom:parent.bottom;anchors.bottomMargin:24
-                    width:Math.min(parent.width-36,subtitle.implicitWidth+24);height:subtitle.implicitHeight+16
-                    radius:5;color:"#d9000000"
-                    Text{id:subtitle;anchors.fill:parent;anchors.margins:8;text:cinema.caption;color:"white";font.pixelSize:Math.max(16,Math.min(32,screen.height*.046));font.weight:Font.DemiBold;wrapMode:Text.Wrap;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter}
+                    width:parent.width-36;text:cinema.caption;color:"white";style:Text.Outline;styleColor:"#e0000000"
+                    font.pixelSize:Math.max(16,Math.min(32,screen.height*.046));font.weight:Font.DemiBold;wrapMode:Text.Wrap;horizontalAlignment:Text.AlignHCenter
                 }
                 MouseArea{anchors.fill:parent;enabled:cinema.state.index>=0;hoverEnabled:true;acceptedButtons:Qt.LeftButton;propagateComposedEvents:true;onPositionChanged:if(root.full)root.revealControls();onDoubleClicked:root.showFull();onClicked:mouse=>{if(root.full)root.revealControls();mouse.accepted=false}}
                 DropArea{anchors.fill:parent;onDropped:drop=>{if(drop.hasUrls)cinema.addUrls(drop.urls)}}
-                Rectangle{
-                    anchors.left:parent.left;anchors.top:parent.top;anchors.margins:10;radius:5;color:"#af111a24";visible:root.mini
-                    width:compactRow.implicitWidth+10;height:32
-                    RowLayout{id:compactRow;anchors.centerIn:parent;DeckButton{text:"Expand";implicitHeight:27;onClicked:root.toggleMini()}}
-                }
+
             }
             Rectangle{
                 Layout.preferredWidth:250;Layout.fillHeight:true;radius:10;visible:root.queueOpen&&!root.mini&&!root.full;color:root.panel;border.color:root.border
@@ -172,6 +185,7 @@ ApplicationWindow {
                     DeckButton{text:"−10s";hint:"Back ten seconds";visible:!root.mini;onClicked:cinema.jump(-10000)}
                     DeckButton{text:"+10s";hint:"Forward ten seconds";visible:!root.mini;onClicked:cinema.jump(10000)}
                     Item{Layout.fillWidth:true}
+                    DeckButton{objectName:"expandButton";text:"Expand";visible:root.mini&&!root.full;onClicked:root.toggleMini()}
                     DeckButton{text:cinema.state.muted?"Muted":"Vol";hint:"Mute / unmute (M)";onClicked:cinema.mute()}
                     Rail{id:volume;Layout.preferredWidth:root.mini?70:115;from:0;to:100;value:cinema.state.volume;onMoved:cinema.volume(Math.round(value))}
                     SmallLabel{text:cinema.state.volume+"%";visible:!root.mini;Layout.preferredWidth:35}

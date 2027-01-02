@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Nova Music Suite 1.0.0 source installer; no bundled runtime or RPMs.
+# Nova Music Suite 1.0.1 source installer; no bundled runtime or RPMs.
 set -euo pipefail
 here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 if [[ "$(uname -s)" != Linux ]]; then echo "Linux is required."; exit 1; fi
@@ -50,7 +50,7 @@ if "$check_only"; then echo 'System prerequisite check passed; no changes made.'
 opt="$HOME/.local/opt"
 menu="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 mkdir -p "$opt" "$menu"
-dest="$(mktemp -d "$opt/Nova-Music-Suite-1.0.0.XXXXXX")"
+dest="$(mktemp -d "$opt/Nova-Music-Suite-1.0.1.XXXXXX")"
 cp -R "$here/apps" "$dest/apps"
 cp "$here/README.md" "$here/LICENSE" "$here/THIRD-PARTY-NOTICES.md" "$here/requirements.txt" "$here/VERSION" "$here/CHANGELOG.md" "$here/TESTING.md" "$dest/"
 python3 -m venv --system-site-packages "$dest/.venv"
@@ -89,5 +89,5 @@ write_entry player Nova-Player "Nova Player" nova-player.svg "AudioVideo;Audio;P
 write_entry cinema Nova-Cinema "Nova Cinema" nova-cinema.svg "AudioVideo;Video;Player;" " %F" "video/mp4;video/x-m4v;video/x-matroska;video/x-msvideo;video/quicktime;video/webm;video/mpeg;video/mp2t;video/x-ms-wmv;video/x-flv;video/ogg;video/3gpp;video/3gpp2;video/x-ms-asf;"
 write_entry library Nova-Music-Library "Nova Music Library" nova-library.svg "AudioVideo;Audio;Player;" ""
 command -v update-desktop-database >/dev/null && update-desktop-database "$menu" || true
-printf '\nInstalled Nova Music Suite 1.0.0 at %s\n' "$dest"
+printf '\nInstalled Nova Music Suite 1.0.1 at %s\n' "$dest"
 echo "Previous suite application folders and user media were not changed. Existing public menu entries were updated; their prior copies, if any, are under previous-launchers in this installation."

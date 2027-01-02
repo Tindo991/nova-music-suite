@@ -1,4 +1,4 @@
-# Nova Cinema 1.0
+# Nova Cinema 1.0.1
 
 Original local Linux video player: PySide6, Qt Quick and Qt Multimedia's
 FFmpeg backend. Designed to complement Nova Player, not replicate VLC.
@@ -37,3 +37,5 @@ Test fixtures are generated in a temporary directory, only silent audio
 and synthetic test images are used, and source hashes are checked.
 
 Aurora suite appearance update: shared deep navy surfaces, cyan default accents, blue-violet highlights and consistent controls. Existing playback, recording, settings and alternate themes are unchanged.
+
+1.0.1: Video windows fit native video dimensions within the available desktop; Expand sits beside volume in compact mode. Audio playback displays embedded cover art when available. External subtitles use white outlined text without an opaque background.
